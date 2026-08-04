@@ -49,12 +49,12 @@ Ikuti urutan langkah berikut agar aplikasi online di Vercel dapat terhubung ke d
 2. Pilih **Deploy dari GitHub Repo** dan hubungkan ke repositori GitHub `grosir_Inventory`.
 3. Buka tab **Variables** di Railway untuk project tersebut, lalu tambahkan variabel lingkungan berikut:
    - `DB_CONNECTION` = `pgsql`
-   - `DB_HOST` = `ep-nama-host.ap-southeast-1.aws.neon.tech` (Salin dari Connection String Neon)
+   - `DB_HOST` = (Gunakan Direct Host dari Neon, contoh: `ep-nama-host.region.aws.neon.tech`)
    - `DB_PORT` = `5432`
    - `DB_DATABASE` = `neondb`
-   - `DB_USERNAME` = `neondb_owner` (Salin dari Connection String Neon)
-   - `DB_PASSWORD` = `password-anda` (Salin dari Connection String Neon)
-   - `APP_KEY` = `base64:....` (Salin isi `APP_KEY` dari file `.env` lokal Anda)
+   - `DB_USERNAME` = `neondb_owner`
+   - `DB_PASSWORD` = `password-anda`
+   - `APP_KEY` = `base64:....`
    - `APP_ENV` = `production`
    - `APP_DEBUG` = `false`
 4. Deploy project. Railway akan otomatis menjalankan proses instalasi dan migrasi tabel database ke Neon.
