@@ -1,0 +1,22 @@
+{
+  "version": 2,
+  "functions": {
+    "api/index.php": {
+      "runtime": "vercel-php@0.7.2"
+    }
+  },
+  "routes": [
+    {
+      "src": "/api/(.*)",
+      "dest": "/api/index.php"
+    },
+    {
+      "src": "/(assets|images|favicon.ico)(.*)",
+      "dest": "/vite-frontend/dist/$1$2"
+    },
+    {
+      "src": "/(.*)",
+      "dest": "/vite-frontend/dist/index.html"
+    }
+  ]
+}
