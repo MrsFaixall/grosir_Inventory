@@ -115,4 +115,39 @@ class PurchaseController extends Controller
 
         return response()->json($purchase);
     }
+
+    public function destroy($id)
+    {
+        $purchase = Purchase::with('details')->find($id);
+        if (!$purchase) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Pembelian tidak ditemukan'
+            ], 404);
+        }
+
+        try {
+            \Illuminate\Support\Facades\DB::transaction(function () use ($purchase) {
+                // Reverse stock changes
+                foreach ($purchase->details as $detail) {
+                    $product = Product::find($detail->product_id);
+                    if ($product) {
+                        $product->stock -= $detail->quantity;
+                        $product->save();
+                    }
+                }
+                $purchase->delete();
+            });
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Pembelian berhasil dihapus dan stok telah disesuaikan'
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Gagal menghapus pembelian: ' . $e->getMessage()
+            ], 500);
+        }
+    }
 }

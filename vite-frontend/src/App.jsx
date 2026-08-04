@@ -423,6 +423,24 @@ function App() {
     } catch (e) { alert('Gagal memuat detail.'); }
   };
 
+  const deletePurchase = async (id) => {
+    if (!confirm('Hapus transaksi pembelian ini? Stok produk akan dikurangi kembali.')) return;
+    try {
+      await axios.delete(`/api/purchases/${id}`);
+      alert('Pembelian berhasil dihapus.');
+      fetchPurchaseReport();
+    } catch (e) { alert('Gagal menghapus.'); }
+  };
+
+  const deleteReturn = async (id) => {
+    if (!confirm('Hapus transaksi retur ini? Stok produk akan dikembalikan semula.')) return;
+    try {
+      await axios.delete(`/api/returns/${id}`);
+      alert('Retur berhasil dihapus.');
+      fetchReturnReport();
+    } catch (e) { alert('Gagal menghapus.'); }
+  };
+
   // --- PROCESS: RETUR BARANG (RETURNS) ---
   const fetchReturnSetup = async () => {
     setReturnSupplier('');
@@ -1231,9 +1249,14 @@ function App() {
                           <td class="text-right" style={{ fontWeight: 700, color: 'var(--warning)' }}>{formatCurrency(p.total_price)}</td>
                           <td>{p.user?.name}</td>
                           <td style={{ textAlign: 'center' }}>
-                            <button class="btn btn-primary" style={{ padding: '6px 12px', fontSize: '11px', width: 'auto' }} onClick={() => showPurchaseDetails(p.id)}>
-                              <i class="fa-solid fa-magnifying-glass"></i> Detail
-                            </button>
+                            <div class="flex gap-10" style={{ justifyContent: 'center' }}>
+                              <button class="btn btn-primary" style={{ padding: '6px 12px', fontSize: '11px', width: 'auto' }} onClick={() => showPurchaseDetails(p.id)}>
+                                <i class="fa-solid fa-magnifying-glass"></i> Detail
+                              </button>
+                              <button class="btn btn-danger" style={{ padding: '6px 12px', fontSize: '11px', width: 'auto' }} onClick={() => deletePurchase(p.id)}>
+                                <i class="fa-regular fa-trash-can"></i> Hapus
+                              </button>
+                            </div>
                           </td>
                         </tr>
                       ))
@@ -1376,9 +1399,14 @@ function App() {
                           <td class="text-right" style={{ fontWeight: 700, color: 'var(--danger)' }}>{formatCurrency(r.total_price)}</td>
                           <td>{r.user?.name}</td>
                           <td style={{ textAlign: 'center' }}>
-                            <button class="btn btn-primary" style={{ padding: '6px 12px', fontSize: '11px', width: 'auto' }} onClick={() => showReturnDetails(r.id)}>
-                              <i class="fa-solid fa-magnifying-glass"></i> Detail
-                            </button>
+                            <div class="flex gap-10" style={{ justifyContent: 'center' }}>
+                              <button class="btn btn-primary" style={{ padding: '6px 12px', fontSize: '11px', width: 'auto' }} onClick={() => showReturnDetails(r.id)}>
+                                <i class="fa-solid fa-magnifying-glass"></i> Detail
+                              </button>
+                              <button class="btn btn-danger" style={{ padding: '6px 12px', fontSize: '11px', width: 'auto' }} onClick={() => deleteReturn(r.id)}>
+                                <i class="fa-regular fa-trash-can"></i> Hapus
+                              </button>
+                            </div>
                           </td>
                         </tr>
                       ))
@@ -1425,12 +1453,10 @@ function App() {
                     <label class="form-label">Harga Jual Ritel</label>
                     <input type="number" class="form-input" placeholder="4000" value={productForm.price} onChange={e => setProductForm({ ...productForm, price: e.target.value })} required />
                   </div>
-                  {!productForm.id && (
-                    <div class="form-group">
-                      <label class="form-label">Stok Awal</label>
-                      <input type="number" class="form-input" placeholder="100" value={productForm.stock} onChange={e => setProductForm({ ...productForm, stock: e.target.value })} />
-                    </div>
-                  )}
+                  <div class="form-group">
+                    <label class="form-label">{productForm.id ? 'Stok Sekarang' : 'Stok Awal'}</label>
+                    <input type="number" class="form-input" placeholder="100" value={productForm.stock} onChange={e => setProductForm({ ...productForm, stock: e.target.value })} />
+                  </div>
                   <div class="flex gap-10">
                     <button type="submit" class="btn btn-accent">Simpan</button>
                     <button type="button" class="btn btn-danger" onClick={resetProductForm}>Batal</button>

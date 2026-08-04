@@ -29,11 +29,13 @@ Route::get('/sales/invoice/{invoice_number}', [SaleController::class, 'showByInv
 Route::get('/purchases', [PurchaseController::class, 'index']);
 Route::post('/purchases', [PurchaseController::class, 'store']);
 Route::get('/purchases/{id}', [PurchaseController::class, 'show']);
+Route::delete('/purchases/{id}', [PurchaseController::class, 'destroy']);
 
 // Returns (Proses Retur Barang)
 Route::get('/returns', [ReturnController::class, 'index']);
 Route::post('/returns', [ReturnController::class, 'store']);
 Route::get('/returns/{id}', [ReturnController::class, 'show']);
+Route::delete('/returns/{id}', [ReturnController::class, 'destroy']);
 
 // Reports
 Route::get('/reports/sales-detail', [ReportController::class, 'salesDetail']);

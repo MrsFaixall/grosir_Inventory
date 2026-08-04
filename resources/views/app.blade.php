@@ -1601,14 +1601,29 @@
                             <td class="text-right" style="font-weight: 700; color: var(--warning);">${formatRupiah(p.total_price)}</td>
                             <td>${p.user ? p.user.name : 'System'}</td>
                             <td style="text-align: center;">
-                                <button class="btn btn-primary" style="padding: 6px 12px; font-size: 11px; width: auto;" onclick="showPurchaseDetails(${p.id})">
-                                    <i class="fa-solid fa-magnifying-glass"></i> Detail
-                                </button>
+                                <div class="flex gap-10" style="justify-content: center;">
+                                    <button class="btn btn-primary" style="padding: 6px 12px; font-size: 11px; width: auto;" onclick="showPurchaseDetails(${p.id})">
+                                        <i class="fa-solid fa-magnifying-glass"></i> Detail
+                                    </button>
+                                    <button class="btn btn-danger" style="padding: 6px 12px; font-size: 11px; width: auto;" onclick="deletePurchase(${p.id})">
+                                        <i class="fa-regular fa-trash-can"></i> Hapus
+                                    </button>
+                                </div>
                             </td>
                         </tr>
                     `;
                 });
             } catch(e) { console.error(e); }
+        }
+
+        async function deletePurchase(id) {
+            if (!confirm('Hapus transaksi pembelian ini? Stok produk akan dikurangi kembali.')) return;
+            try {
+                const res = await fetch(`/api/purchases/${id}`, { method: 'DELETE' });
+                const result = await res.json();
+                alert(result.message);
+                loadPurchaseReport();
+            } catch(e) { alert('Gagal menghapus.'); }
         }
 
         async function showPurchaseDetails(id) {
@@ -1849,14 +1864,29 @@
                             <td class="text-right" style="font-weight: 700; color: var(--danger);">${formatRupiah(r.total_price)}</td>
                             <td>${r.user ? r.user.name : 'System'}</td>
                             <td style="text-align: center;">
-                                <button class="btn btn-primary" style="padding: 6px 12px; font-size: 11px; width: auto;" onclick="showReturnDetails(${r.id})">
-                                    <i class="fa-solid fa-magnifying-glass"></i> Detail
-                                </button>
+                                <div class="flex gap-10" style="justify-content: center;">
+                                    <button class="btn btn-primary" style="padding: 6px 12px; font-size: 11px; width: auto;" onclick="showReturnDetails(${r.id})">
+                                        <i class="fa-solid fa-magnifying-glass"></i> Detail
+                                    </button>
+                                    <button class="btn btn-danger" style="padding: 6px 12px; font-size: 11px; width: auto;" onclick="deleteReturn(${r.id})">
+                                        <i class="fa-regular fa-trash-can"></i> Hapus
+                                    </button>
+                                </div>
                             </td>
                         </tr>
                     `;
                 });
             } catch(e) { console.error(e); }
+        }
+
+        async function deleteReturn(id) {
+            if (!confirm('Hapus transaksi retur ini? Stok produk akan dikembalikan semula.')) return;
+            try {
+                const res = await fetch(`/api/returns/${id}`, { method: 'DELETE' });
+                const result = await res.json();
+                alert(result.message);
+                loadReturnReport();
+            } catch(e) { alert('Gagal menghapus.'); }
         }
 
         async function showReturnDetails(id) {
@@ -1980,9 +2010,7 @@
                 document.getElementById('crud-product-supplier').value = p.supplier_id || '';
                 document.getElementById('crud-product-hpp').value = Math.round(p.hpp);
                 document.getElementById('crud-product-price').value = Math.round(p.price);
-                
-                // Hide stock field on edit to prevent accidental adjustments (stock should be adjusted via Beli/Retur/Adjustment endpoint)
-                document.getElementById('stock-input-container').style.display = 'none';
+                document.getElementById('crud-product-stock').value = p.stock;
             } catch(e) { alert('Gagal mengambil data produk.'); }
         }
 
@@ -2001,7 +2029,6 @@
             document.getElementById('product-form-title').innerText = 'Tambah Produk Baru';
             document.getElementById('crud-product-id').value = '';
             document.getElementById('product-crud-form').reset();
-            document.getElementById('stock-input-container').style.display = 'block';
         }
 
         // ---------------- MASTER FILE: SUPPLIERS ----------------

@@ -1,8 +1,5 @@
 <?php
 
-namespace App\Http::Controllers;
-
-// Wait, let's make sure namespace uses backslash
 namespace App\Http\Controllers;
 
 use App\Models\Product;

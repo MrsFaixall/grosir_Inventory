@@ -135,4 +135,42 @@ class ReturnController extends Controller
 
         return response()->json($return);
     }
+
+    public function destroy($id)
+    {
+        $returnLog = ReturnLog::with('details')->find($id);
+        if (!$returnLog) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Retur tidak ditemukan'
+            ], 404);
+        }
+
+        try {
+            \Illuminate\Support\Facades\DB::transaction(function () use ($returnLog) {
+                foreach ($returnLog->details as $detail) {
+                    $product = Product::find($detail->product_id);
+                    if ($product) {
+                        if ($returnLog->type === 'to_supplier') {
+                            $product->stock += $detail->quantity; // add stock back
+                        } else {
+                            $product->stock -= $detail->quantity; // deduct stock
+                        }
+                        $product->save();
+                    }
+                }
+                $returnLog->delete();
+            });
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Retur berhasil dihapus dan stok telah disesuaikan'
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Gagal menghapus retur: ' . $e->getMessage()
+            ], 500);
+        }
+    }
 }
